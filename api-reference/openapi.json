@@ -4013,6 +4013,67 @@ paths:
                 $ref: '#/components/schemas/CampaignControlError'
           description: ''
   /api/v1/campaigns/{campaign_id}/runs/:
+    get:
+      operationId: campaigns_runs_list
+      description: The campaign's runs, newest first — manual and scheduled alike.
+      parameters:
+      - in: header
+        name: Sophy-Project
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Project the request acts on. API keys bound to a project may
+          omit it; when sent, it must match the key's project.
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        description: Campaign UUID
+        required: true
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: Runs scheduled on this day, in the campaign's timezone.
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: Max results (default 100, max 1000)
+      - in: query
+        name: offset
+        schema:
+          type: integer
+        description: Number of items to skip (default 0)
+      - in: query
+        name: state
+        schema:
+          type: string
+        description: 'Comma-separated run states, e.g. `dialing,paused` for the runs
+          still open. Values: pending, building, build_failed, built, dialing, paused,
+          completed, cancelled, window_expired'
+      - in: query
+        name: trigger
+        schema:
+          type: string
+          enum:
+          - manual
+          - schedule
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignRunPage'
+          description: ''
     post:
       operationId: campaigns_start_run
       description: |-
@@ -7854,6 +7915,143 @@ components:
       - id
       - state
       - stats
+    CampaignRunList:
+      type: object
+      description: |-
+        A run as Studio's run list shows it.
+
+        ``progress`` and the ``can_*`` flags are computed by the server so the
+        screen never decides on its own which button a run gets. Progress counts
+        come in through ``context["progress"]`` (one grouped query per page, not
+        one per row).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/CampaignRunListStateEnum'
+          readOnly: true
+        trigger:
+          allOf:
+          - $ref: '#/components/schemas/TriggerEnum'
+          readOnly: true
+        schedule:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: Which CampaignSchedule triggered this run; null for manual/ad-hoc
+            runs.
+        initiated_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: Who started a manual run; null for scheduled runs.
+        initiated_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Who started a manual run; null for scheduled runs.
+        scheduled_for:
+          type: string
+          format: date-time
+          readOnly: true
+        index_today:
+          type: integer
+          readOnly: true
+          description: 1, 2, 3 … within the day.
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        stats:
+          readOnly: true
+          description: '{targeted, eligible, skipped, invalid, dialed, answered, failed}'
+        progress:
+          type: object
+          additionalProperties:
+            type: integer
+          readOnly: true
+          description: 'Work items (calls for voice, tasks for text): total / done
+            / queued.'
+        can_pause:
+          type: boolean
+          readOnly: true
+        can_resume:
+          type: boolean
+          readOnly: true
+        can_cancel:
+          type: boolean
+          readOnly: true
+      required:
+      - can_cancel
+      - can_pause
+      - can_resume
+      - created_at
+      - finished_at
+      - id
+      - index_today
+      - initiated_by
+      - initiated_by_name
+      - progress
+      - schedule
+      - scheduled_for
+      - started_at
+      - state
+      - stats
+      - trigger
+    CampaignRunListStateEnum:
+      enum:
+      - pending
+      - building
+      - build_failed
+      - built
+      - dialing
+      - paused
+      - completed
+      - cancelled
+      - window_expired
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `building` - Building
+        * `build_failed` - Build failed
+        * `built` - Built (not dialing)
+        * `dialing` - Dialing
+        * `paused` - Paused
+        * `completed` - Completed
+        * `cancelled` - Cancelled
+        * `window_expired` - Window expired
+    CampaignRunPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignRunList'
+      required:
+      - count
+      - limit
+      - offset
+      - results
     CampaignSyncResult:
       type: object
       properties:
@@ -10195,6 +10393,14 @@ components:
       required:
       - image
       - name
+    TriggerEnum:
+      enum:
+      - schedule
+      - manual
+      type: string
+      description: |-
+        * `schedule` - Schedule
+        * `manual` - Manual (Studio)
     Type1c2Enum:
       enum:
       - user

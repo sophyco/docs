@@ -206,6 +206,7 @@
               "api-reference/endpoint/lookup-campaign-records",
               "api-reference/endpoint/start-campaign-call",
               "api-reference/endpoint/start-campaign-run",
+              "api-reference/endpoint/list-campaign-runs",
               "api-reference/endpoint/get-campaign-run",
               "api-reference/endpoint/cancel-campaign-call",
               "api-reference/endpoint/pause-campaign-run",
