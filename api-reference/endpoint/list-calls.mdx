@@ -10,7 +10,7 @@ Inbound and outbound calls live in one list. Rows are intentionally lightweight:
 ## Query Parameters
 
 - `direction` (string): `inbound` or `outbound`
-- `origin` (string): `inbound`, `campaign`, `manual` or `api`
+- `origin` (string): How the call was started — `inbound`, `scheduled` (by a campaign's schedule), `manual` (started by a person in Studio) or `api`. Not the same as campaign membership: manual calls belong to a campaign too — filter those with `campaign_id`
 - `state` (string): `queued`, `ringing`, `in_progress`, `ended`, `failed`, `cancelled`
 - `outcome` (string): `answered`, `no_answer`, `busy`, `voicemail`, `failed`, `cancelled`
 - `channel_id` (string): Filter by channel UUID
@@ -27,6 +27,10 @@ Inbound and outbound calls live in one list. Rows are intentionally lightweight:
 - `number` (string): Substring match against **either** number — the one dialed or the one calling
 - `date_from` / `date_to` (datetime, ISO 8601): Inclusive bounds on `created_at` — when the call was recorded. Not `started_at`: a call that never connected has none and would drop out of the range
 - `has_recording` (boolean): `true` returns only calls with a recording
+- `q` (string): One search box — matches the contact's name (case-insensitive substring) **or** either phone number **or** `external_ref` (İşlem ID, case-insensitive substring). Input that looks like a number is reduced to digits with a leading `0`/`00` dropped, so `0532 123` finds `+90532123…`; a short all-digit input such as `533457` returns both record-id and number matches. Combined with every other filter by AND
+- `outcome__in` (string): Comma-separated outcomes, e.g. `no_answer,busy`
+- `duration_sec__gte` / `duration_sec__lte` (number): Talk time bounds in seconds — e.g. `outcome=answered&duration_sec__lte=10` finds calls marked answered that lasted only a few seconds
+- `results__<key>[__<lookup>]` (string): Filter on the call's results — see [Filtering by results](#filtering-by-results)
 - `offset` (integer): Number of items to skip (default `0`)
 - `limit` (integer): Max results to return (default `100`, max `1000`)
 
@@ -41,6 +45,32 @@ an error — it returns `count: 0`.
 <Note>
 `outcome` is the provider-normalized result and carries no business rules. "Answered but under 5 seconds counts as unanswered" is an eligibility decision, not an outcome — use `duration_sec` for that.
 </Note>
+
+## Filtering by results
+
+Every call carries `results`: the values the agent produced at the end of the call
+(a payment promise, an outcome, a summary, tags) as one flat `{key: value}` object,
+the same for every platform. Keys are either fields defined on the agent, or slug paths
+of what the platform reported — Turkish letters folded, lower case, spaces as `_`,
+nested objects joined with `.` (`hatirlatma_gorusme_ozeti.odeme_sozu`).
+[Get Call Result Facets](/api-reference/endpoint/get-call-result-facets) lists the keys
+present and their values.
+
+Filter with `results__<key>`, optionally followed by `__<lookup>`:
+
+| Lookup | Example | Matches |
+|---|---|---|
+| *(none)* / `exact` | `results__odeme_sozu=true` | Equal value. `true`/`false` and numbers also match their typed form, so `12` matches both `12` and `"12"` |
+| `in` | `results__sonuc__in=Ulaşıldı,Reddetti` | Any of a comma list (or a JSON array) |
+| `icontains` | `results__gorusme_ozeti.ozet__icontains=iban` | Text contains, case-insensitive |
+| `gte` `lte` `gt` `lt` | `results__tutar__gte=1000` | Numbers compare numerically; ISO dates (`2026-11-01`) compare as dates. Values of the other kind on the same key are skipped |
+| `isnull` | `results__odeme_sozu__isnull=true` | `true`: the call has no value for the key; `false`: it has one |
+
+List values match only as a whole list, given as a JSON array:
+`results__talep_turleri=["Ödeme / borç"]`.
+
+The same filters work on [Get Call Summary](/api-reference/endpoint/get-call-summary) and in
+the analytics `calls` source.
 
 ## Response
 
@@ -59,7 +89,7 @@ Returns a paginated object, newest first: ordered by `started_at` descending, fa
       "channel_name": "vapi-main-line",
       "platform_type": "vapi",
       "direction": "outbound",
-      "origin": "campaign",
+      "origin": "scheduled",
       "provider_call_id": "string",
       "from_number": "",
       "to_number": "+90...",
@@ -81,6 +111,11 @@ Returns a paginated object, newest first: ordered by `started_at` descending, fa
       "recording_url": "https://...",
       "has_recording": true,
       "has_report": true,
+      "results": {
+        "odeme_sozu": true,
+        "tutar": 1250.5,
+        "gorusme_ozeti.talep_turleri": ["Ödeme / borç"]
+      },
       "created_at": "2026-07-22T08:45:58Z",
       "updated_at": "2026-07-22T08:46:43Z"
     }
@@ -93,9 +128,10 @@ Returns a paginated object, newest first: ordered by `started_at` descending, fa
 - `count` (integer): Total calls matching the filters, ignoring `offset`/`limit`
 - `results[].has_report` (boolean): Whether a stored report (transcript, messages, analysis) exists for this call
 - `results[].end_reason_raw` (string): The provider's own reason string, stored verbatim
-- `results[].campaign_id` / `campaign_name`: Present only for `origin=campaign` calls
+- `results[].campaign_id` / `campaign_name`: Present for calls placed through a campaign — `origin=scheduled` and `origin=manual`
 - `results[].agent_id` (**integer**): Unlike every other `*_id` on this object, the agent id is an integer, not a UUID
 - `results[].cost` (**string**): Sent as a string (`"0.0033"`) to preserve precision — parse before doing arithmetic. Note the aggregate `cost` in [Get Call Summary](/api-reference/endpoint/get-call-summary) is a number
+- `results[].results` (object): The call's results as a flat `{key: value}` object — see [Filtering by results](#filtering-by-results). Empty until the call has ended
 - `results[].to_number` / `from_number`: Outbound calls populate `to_number` and leave `from_number` empty; inbound is the reverse
 
 <Warning>
@@ -121,6 +157,21 @@ curl -X GET "https://platform-api.sophy.co/api/v1/calls/?outcome=answered" \
 
 # One campaign, within a date range
 curl -X GET "https://platform-api.sophy.co/api/v1/calls/?campaign_id={campaign_id}&date_from=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer suk_..." \
+  -H "Sophy-Project: {project_id}"
+
+# Calls where a payment was promised, for at least 1000
+curl -X GET "https://platform-api.sophy.co/api/v1/calls/?results__odeme_sozu=true&results__tutar__gte=1000" \
+  -H "Authorization: Bearer suk_..." \
+  -H "Sophy-Project: {project_id}"
+
+# One search box: a name, a number fragment or an İşlem ID
+curl -X GET "https://platform-api.sophy.co/api/v1/calls/?q=533457" \
+  -H "Authorization: Bearer suk_..." \
+  -H "Sophy-Project: {project_id}"
+
+# "Answered" calls shorter than 10 seconds
+curl -X GET "https://platform-api.sophy.co/api/v1/calls/?outcome=answered&duration_sec__lte=10" \
   -H "Authorization: Bearer suk_..." \
   -H "Sophy-Project: {project_id}"
 

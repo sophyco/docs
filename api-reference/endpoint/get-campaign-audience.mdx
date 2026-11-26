@@ -1,0 +1,14 @@
+---
+title: 'Get Campaign Audience'
+openapi: 'GET /api/v1/campaigns/{campaign_id}/audience/'
+---
+
+Everyone on the campaign's list, with what a run fired right now would do to each contact: `decision` is `call` or `skip`, every skip carries a `reason` code plus a readable `reason_label` (answered today, excluded by hand, blocked, missing data, …), and `stage` names the business step the rule put them in (e.g. `protesto`, `d7`).
+
+A campaign can dial under different eligibility rules at different times — e.g. a protest rule at 09:30 and the due-date reminder at 10–13. `rules` lists the campaign's enabled schedules grouped by rule (its schedules, today's fire times, `next_fire_at` and how many it would call/skip), and every contact carries one decision per rule under `decisions`. Without a filter the view is combined: a contact is `call` if any rule calls them, and `stats` counts that. Pass `workflow_id` (one of `rules[].workflow_id`) to see the list under a single rule; an id that isn't the rule of an enabled schedule returns `400 unknown_rule`. Schedules with no rule dial everyone (`workflow_id: null`).
+
+A decision means "if this rule ran now": a call placed earlier today under another rule can still change what a later run decides.
+
+Each row also has this campaign's `attempts_today` / `attempts_total` and the last attempt's time and outcome. Contacts that dropped out of the source in the last 7 days are returned separately under `dropped`. `schedule` lists today's fire times with the rule (`workflow_id`) and what happened at each (`completed`, `running`, `failed`, `cancelled`, `missed`, `out_of_window`, `inactive`, `upcoming`) and `next_fire_at`.
+
+Read-only: the source is **not** re-synced — the list is as of `synced_at`. Call [Sync Campaign](/api-reference/endpoint/sync-campaign) first to refresh it. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.

@@ -1,0 +1,6 @@
+---
+title: 'Cancel Queued Campaign Call'
+openapi: 'POST /api/v1/campaigns/{campaign_id}/runs/{run_id}/calls/{call_id}/cancel/'
+---
+
+Take one queued call off a run. Only a call that has not reached the provider can be cancelled (`cancellable: true` in Get Campaign Run); a ringing or live call is never hung up and returns `409 call_not_cancellable`. The cancelled row is kept, with who cancelled it. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.

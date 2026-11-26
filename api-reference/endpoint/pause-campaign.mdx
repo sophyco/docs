@@ -1,0 +1,6 @@
+---
+title: 'Pause Campaign'
+openapi: 'POST /api/v1/campaigns/{campaign_id}/pause/'
+---
+
+Pause a campaign (`active → paused`): schedules start no new run and Studio cannot start calls. A run that is already dialing keeps going — use Pause Campaign Run to stop it. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.

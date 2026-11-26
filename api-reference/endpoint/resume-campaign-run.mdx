@@ -1,0 +1,6 @@
+---
+title: 'Resume Campaign Run'
+openapi: 'POST /api/v1/campaigns/{campaign_id}/runs/{run_id}/resume/'
+---
+
+Dial a paused run again (`paused → dialing`). Calling hours still apply: if the calling window closed while the run was paused, the remaining queue is closed instead of dialed. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.

@@ -1,0 +1,6 @@
+---
+title: 'Pause Campaign Run'
+openapi: 'POST /api/v1/campaigns/{campaign_id}/runs/{run_id}/pause/'
+---
+
+Stop dialing a run (`dialing → paused`). Queued calls stay in the queue and are dialed again on resume; calls already on the line finish normally. `409 run_state_conflict` if the run is not dialing. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.

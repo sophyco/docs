@@ -1,0 +1,71 @@
+---
+title: 'Get Call Result Facets'
+openapi: 'GET /api/v1/calls/results/facets/'
+---
+
+The result keys found on the calls matching the filters, with each key's type, label and
+distinct values with counts. Use it to build filter controls and table columns for the
+call list: a selectbox for a key with few values, a search box for a key with many or long
+values. The project comes from the `Sophy-Project` header, or from the API key when the key
+is bound to a project.
+
+Accepts every filter of [List Calls](/api-reference/endpoint/list-calls), including the
+`results__…` filters, so the facets always describe exactly the calls on screen.
+
+## Response
+
+```json
+{
+  "scanned": 1834,
+  "truncated": false,
+  "fields": [
+    {
+      "key": "sonuc",
+      "label": "Sonuç",
+      "type": "enum",
+      "defined": true,
+      "options": ["Ulaşıldı", "Reddetti", "Ulaşılamadı"],
+      "calls": 1700,
+      "distinct": 3,
+      "free_text": false,
+      "values": [
+        { "value": "Ulaşıldı", "count": 900 },
+        { "value": "Ulaşılamadı", "count": 620 },
+        { "value": "Reddetti", "count": 180 }
+      ]
+    },
+    {
+      "key": "gorusme_ozeti.ozet",
+      "label": "gorusme_ozeti.ozet",
+      "type": "text",
+      "defined": false,
+      "options": [],
+      "calls": 1650,
+      "distinct": 1650,
+      "free_text": true,
+      "values": []
+    }
+  ]
+}
+```
+
+### Response fields
+
+- `scanned` (integer): Calls read, newest first
+- `truncated` (boolean): More than 5000 calls matched; counts cover the newest 5000 only
+- `fields[].key` (string): Pass it back as `results__<key>` to filter
+- `fields[].label` (string): The agent's label for a defined field, else the key
+- `fields[].type` (string): `text`, `enum`, `number`, `bool`, `date` — or `list` for an undefined key holding lists
+- `fields[].defined` (boolean): Declared in an agent's result fields. Defined fields come first, in their declared order, even when no call carries them yet (`calls: 0`)
+- `fields[].calls` (integer): Calls that carry the key
+- `fields[].distinct` (integer): Distinct values among them
+- `fields[].free_text` (boolean): Long text or more distinct values than are listed — offer a search box (`__icontains`) instead of a selectbox. `values` is empty for long text, else the 50 most common values as suggestions
+- `fields[].values[].value`: The value exactly as stored. Send it back as an exact filter; a list value goes as a JSON array
+
+## Example
+
+```bash
+curl -X GET "https://platform-api.sophy.co/api/v1/calls/results/facets/?campaign_id={campaign_id}" \
+  -H "Authorization: Bearer suk_..." \
+  -H "Sophy-Project: {project_id}"
+```
