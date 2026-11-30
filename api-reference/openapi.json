@@ -804,7 +804,8 @@ paths:
       operationId: calls_result_facets
       description: |-
         Result keys on the calls matching the filters, with each key's distinct
-        values and counts — for building filter controls and columns.
+        values and counts — for building filter controls and columns — plus the
+        variable keys sent on those calls (for variable columns).
       parameters:
       - in: path
         name: project_id
@@ -3384,6 +3385,182 @@ paths:
               schema:
                 $ref: '#/components/schemas/CallReplayNoReport'
           description: ''
+  /api/v1/calls/export/:
+    get:
+      operationId: calls_export
+      description: |-
+        The calls matching the list filters as an Excel file, newest first:
+        base columns, then every variable (the contact's source row overlaid with
+        the values sent on the call), then every result. At most
+        50,000 rows; narrow the filters past that (400 ``too_many_rows``).
+      parameters:
+      - in: header
+        name: Sophy-Project
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Project the request acts on. API keys bound to a project may
+          omit it; when sent, it must match the key's project.
+      - in: query
+        name: agent_id
+        schema:
+          type: integer
+        description: AI agent's numeric id.
+      - in: query
+        name: agent_name
+        schema:
+          type: string
+        description: Agent name, case-insensitive substring. Use this when the UI
+          has a name rather than an id.
+      - in: query
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: campaign_name
+        schema:
+          type: string
+        description: Campaign name, case-insensitive substring.
+      - in: query
+        name: channel_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: channel_name
+        schema:
+          type: string
+        description: Channel name, case-insensitive substring.
+      - in: query
+        name: contact_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date-time
+        description: 'Inclusive lower bound on created_at — when the call was recorded.
+          Not started_at: a call that never connected has none, and would drop out
+          of the range entirely.'
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date-time
+        description: Inclusive upper bound on created_at.
+      - in: query
+        name: direction
+        schema:
+          type: string
+        description: inbound | outbound
+      - in: query
+        name: duration_sec__gte
+        schema:
+          type: number
+          format: double
+        description: Talk time at least this many seconds.
+      - in: query
+        name: duration_sec__lte
+        schema:
+          type: number
+          format: double
+        description: Talk time at most this many seconds — e.g. answered calls that
+          lasted only a few seconds.
+      - in: query
+        name: external_ref
+        schema:
+          type: string
+        description: Customer record id a Studio-started call was placed for.
+      - in: query
+        name: has_recording
+        schema:
+          type: boolean
+      - in: query
+        name: initiated_by
+        schema:
+          type: integer
+        description: User who confirmed and started the call in Studio.
+      - in: query
+        name: number
+        schema:
+          type: string
+        description: Substring match on either number
+      - in: query
+        name: origin
+        schema:
+          type: string
+        description: 'How the call was started: inbound | scheduled | manual | api.
+          Campaign membership is campaign_id / run_id — manual calls belong to campaigns
+          too.'
+      - in: query
+        name: outcome
+        schema:
+          type: string
+      - in: query
+        name: outcome__in
+        schema:
+          type: string
+        description: Comma-separated outcomes, e.g. no_answer,busy.
+      - in: query
+        name: platform_type
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: 'One search box: matches the contact''s name (case-insensitive
+          substring) OR either phone number OR external_ref (İşlem ID, case-insensitive
+          substring). For the number match the input is reduced to digits and a leading
+          0 / 00 is dropped, so ''0532 123'' finds +90532123…. Combined with every
+          other filter by AND.'
+      - in: query
+        name: results__{key}
+        schema:
+          type: string
+        description: 'Filter on Call.results — a dynamic family, not a literal name:
+          results__<key>[__<lookup>]=<value>. Lookups: exact (default), in (comma
+          list or JSON array), icontains, gte/lte/gt/lt (numbers numerically, ISO
+          dates as text), isnull. Lists match exactly, as a JSON array: results__talep_turleri=["Ödeme
+          / borç"]. Examples: results__odeme_sozu=true, results__tutar__gte=1000,
+          results__gorusme_ozeti.ozet__icontains=iban. Keys are listed by GET .../results/facets/.'
+      - in: query
+        name: run_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: state
+        schema:
+          type: string
+      - in: query
+        name: tz
+        schema:
+          type: string
+        description: IANA time zone for the dates in the file (default Europe/Istanbul).
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallExportTooLarge'
+          description: ''
   /api/v1/calls/numbers/{number}/:
     get:
       operationId: calls_number_history_2
@@ -3429,7 +3606,8 @@ paths:
       operationId: calls_result_facets_2
       description: |-
         Result keys on the calls matching the filters, with each key's distinct
-        values and counts — for building filter controls and columns.
+        values and counts — for building filter controls and columns — plus the
+        variable keys sent on those calls (for variable columns).
       parameters:
       - in: header
         name: Sophy-Project
@@ -3793,6 +3971,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CampaignAudience'
+          description: ''
+  /api/v1/campaigns/{campaign_id}/audience/export/:
+    get:
+      operationId: campaigns_audience_export
+      description: |-
+        The list as an Excel file: each contact with every source column, the
+        decision under the chosen rule (and why), and its call attempts — the
+        rows the audience endpoint returns. Read-only: no sync.
+      parameters:
+      - in: header
+        name: Sophy-Project
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Project the request acts on. API keys bound to a project may
+          omit it; when sent, it must match the key's project.
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        description: Campaign UUID
+        required: true
+      - in: query
+        name: tz
+        schema:
+          type: string
+        description: IANA time zone for the dates in the file (default Europe/Istanbul).
+      - in: query
+        name: workflow_id
+        schema:
+          type: string
+          format: uuid
+        description: The rule the list is shown under, as on the audience endpoint.
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/campaigns/{campaign_id}/calls/:
     post:
@@ -7034,6 +7259,9 @@ components:
           description: 'The call''s results as a flat {key: value} dict: the agent''s
             defined result fields (typed) plus every other value the platform reported,
             under slug keys (nested keys joined with ''.''). Filter with results__<key>[__<lookup>].'
+        vars:
+          readOnly: true
+          description: 'Values sent on the call (frozen at dispatch), as {name: value}.'
         state:
           $ref: '#/components/schemas/StateFf0Enum'
         outcome:
@@ -7116,7 +7344,24 @@ components:
       - run_id
       - structured_output
       - updated_at
+      - vars
       - vars_snapshot
+    CallExportTooLarge:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+        count:
+          type: integer
+        max:
+          type: integer
+      required:
+      - code
+      - count
+      - detail
+      - max
     CallList:
       type: object
       description: One row in the studio call list. No large fields, no per-row Mongo
@@ -7220,6 +7465,9 @@ components:
           description: 'The call''s results as a flat {key: value} dict: the agent''s
             defined result fields (typed) plus every other value the platform reported,
             under slug keys (nested keys joined with ''.''). Filter with results__<key>[__<lookup>].'
+        vars:
+          readOnly: true
+          description: 'Values sent on the call (frozen at dispatch), as {name: value}.'
         state:
           $ref: '#/components/schemas/StateFf0Enum'
         outcome:
@@ -7297,6 +7545,7 @@ components:
       - results
       - run_id
       - updated_at
+      - vars
     CallMessage:
       type: object
       description: One turn of the conversation, as the provider recorded it.
@@ -7453,10 +7702,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CallResultFacetField'
+        variables:
+          type: array
+          items:
+            $ref: '#/components/schemas/CallVariableFacet'
       required:
       - fields
       - scanned
       - truncated
+      - variables
     CallStats:
       type: object
       description: A number's whole history, in one row.
@@ -7549,6 +7803,21 @@ components:
       - group_by
       - groups
       - totals
+    CallVariableFacet:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+          description: The agent's declared label, else the key.
+        calls:
+          type: integer
+          description: Calls carrying the key.
+      required:
+      - calls
+      - key
+      - label
     CampaignAudience:
       type: object
       properties:

@@ -6,7 +6,9 @@ openapi: 'GET /api/v1/calls/results/facets/'
 The result keys found on the calls matching the filters, with each key's type, label and
 distinct values with counts. Use it to build filter controls and table columns for the
 call list: a selectbox for a key with few values, a search box for a key with many or long
-values. The project comes from the `Sophy-Project` header, or from the API key when the key
+values. `variables` lists the variable keys sent on those calls (with the agent's label and
+how many calls carry each) for variable columns; each call's values are its `vars` in the
+list. The project comes from the `Sophy-Project` header, or from the API key when the key
 is bound to a project.
 
 Accepts every filter of [List Calls](/api-reference/endpoint/list-calls), including the
