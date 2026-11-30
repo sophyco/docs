@@ -1,0 +1,6 @@
+---
+title: 'Export Campaign Audience'
+openapi: 'GET /api/v1/campaigns/{campaign_id}/audience/export/'
+---
+
+The campaign's list as an Excel (`.xlsx`) file: the rows [Get Campaign Audience](/api-reference/endpoint/get-campaign-audience) returns, one per contact, with every column of the contact's source row, the decision under the chosen rule (`workflow_id`, optional) and its reason, attempts today and in total, and the last attempt and its outcome. Read-only: no sync. Text stays text; dates are written in the `tz` time zone (default `Europe/Istanbul`). An unknown rule returns `400 unknown_rule`. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.
