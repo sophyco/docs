@@ -4131,7 +4131,7 @@ paths:
   /api/v1/campaigns/{campaign_id}/runs/{run_id}/:
     get:
       operationId: campaigns_run_detail
-      description: 'A run''s progress: counts by call state plus one row per call.'
+      description: A run as the run list shows it, plus one row per call.
       parameters:
       - in: header
         name: Sophy-Project
@@ -7940,7 +7940,7 @@ components:
           readOnly: true
         state:
           allOf:
-          - $ref: '#/components/schemas/CampaignRunListStateEnum'
+          - $ref: '#/components/schemas/State887Enum'
           readOnly: true
         trigger:
           allOf:
@@ -7963,6 +7963,19 @@ components:
           nullable: true
           readOnly: true
           description: Who started a manual run; null for scheduled runs.
+        eligibility_workflow:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: The rule actually applied to THIS run — resolved from schedule.eligibility_workflow
+            at creation, or given explicitly for a manual run. null → dialed everyone
+            in the pivot.
+        eligibility_workflow_name:
+          type: string
+          readOnly: true
+          nullable: true
+          description: The rule the run was built or started under; null when none.
         scheduled_for:
           type: string
           format: date-time
@@ -8009,6 +8022,8 @@ components:
       - can_pause
       - can_resume
       - created_at
+      - eligibility_workflow
+      - eligibility_workflow_name
       - finished_at
       - id
       - index_today
@@ -8021,28 +8036,6 @@ components:
       - state
       - stats
       - trigger
-    CampaignRunListStateEnum:
-      enum:
-      - pending
-      - building
-      - build_failed
-      - built
-      - dialing
-      - paused
-      - completed
-      - cancelled
-      - window_expired
-      type: string
-      description: |-
-        * `pending` - Pending
-        * `building` - Building
-        * `build_failed` - Build failed
-        * `built` - Built (not dialing)
-        * `dialing` - Dialing
-        * `paused` - Paused
-        * `completed` - Completed
-        * `cancelled` - Cancelled
-        * `window_expired` - Window expired
     CampaignRunPage:
       type: object
       properties:
@@ -8895,29 +8888,114 @@ components:
       - source
     OutreachRunDetail:
       type: object
+      description: 'Schema only: a run list row plus one row per call (``run_detail``).'
       properties:
         id:
           type: string
           format: uuid
+          readOnly: true
         state:
-          type: string
+          allOf:
+          - $ref: '#/components/schemas/State887Enum'
+          readOnly: true
         trigger:
+          allOf:
+          - $ref: '#/components/schemas/TriggerEnum'
+          readOnly: true
+        schedule:
           type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: Which CampaignSchedule triggered this run; null for manual/ad-hoc
+            runs.
+        initiated_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: Who started a manual run; null for scheduled runs.
+        initiated_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Who started a manual run; null for scheduled runs.
+        eligibility_workflow:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: The rule actually applied to THIS run — resolved from schedule.eligibility_workflow
+            at creation, or given explicitly for a manual run. null → dialed everyone
+            in the pivot.
+        eligibility_workflow_name:
+          type: string
+          readOnly: true
+          nullable: true
+          description: The rule the run was built or started under; null when none.
+        scheduled_for:
+          type: string
+          format: date-time
+          readOnly: true
+        index_today:
+          type: integer
+          readOnly: true
+          description: 1, 2, 3 … within the day.
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
         stats:
-          type: object
-          additionalProperties: {}
+          readOnly: true
+          description: '{targeted, eligible, skipped, invalid, dialed, answered, failed}'
         progress:
           type: object
-          additionalProperties: {}
+          additionalProperties:
+            type: integer
+          readOnly: true
+          description: 'Work items (calls for voice, tasks for text): total / done
+            / queued.'
+        can_pause:
+          type: boolean
+          readOnly: true
+        can_resume:
+          type: boolean
+          readOnly: true
+        can_cancel:
+          type: boolean
+          readOnly: true
         calls:
           type: array
           items:
             type: object
             additionalProperties: {}
+          readOnly: true
       required:
       - calls
+      - can_cancel
+      - can_pause
+      - can_resume
+      - created_at
+      - eligibility_workflow
+      - eligibility_workflow_name
+      - finished_at
       - id
+      - index_today
+      - initiated_by
+      - initiated_by_name
       - progress
+      - schedule
+      - scheduled_for
+      - started_at
       - state
       - stats
       - trigger
@@ -10308,6 +10386,28 @@ components:
       description: |-
         * `on` - on
         * `off` - off
+    State887Enum:
+      enum:
+      - pending
+      - building
+      - build_failed
+      - built
+      - dialing
+      - paused
+      - completed
+      - cancelled
+      - window_expired
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `building` - Building
+        * `build_failed` - Build failed
+        * `built` - Built (not dialing)
+        * `dialing` - Dialing
+        * `paused` - Paused
+        * `completed` - Completed
+        * `cancelled` - Cancelled
+        * `window_expired` - Window expired
     StateFf0Enum:
       enum:
       - queued
