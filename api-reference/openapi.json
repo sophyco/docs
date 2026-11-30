@@ -4077,11 +4077,11 @@ paths:
     post:
       operationId: campaigns_start_run
       description: |-
-        Start a confirmed batch of record ids as one manual run.
-
-        Ids are looked up again; only callable ones are dialed. ``confirm_count``
-        must equal that number — if the source changed since the user reviewed
-        the list, the fresh results come back with 409 ``count_changed``.
+        Start a confirmed batch as one manual run: record ids (``lookup_keys``,
+        looked up again) or people selected on the list (``contact_ids``, after a
+        fresh sync). Only callable ones are dialed; ``confirm_count`` must equal
+        that number — otherwise 409 ``count_changed`` with the fresh count and
+        nothing starts. ``eligibility_workflow_id`` is kept on the run.
       parameters:
       - in: header
         name: Sophy-Project
@@ -7567,7 +7567,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CampaignAudienceRuleOption'
-          description: Enabled schedules grouped by eligibility rule, oldest first.
+          description: Enabled schedules grouped by eligibility rule (oldest first),
+            then the project's other active eligibility rules by name (empty `schedule_ids`;
+            `stats` null unless it is the `workflow_id` filter).
         selected_workflow_id:
           type: string
           format: uuid
@@ -7623,6 +7625,10 @@ components:
           items:
             $ref: '#/components/schemas/CampaignAudienceDecision'
           description: This contact's decision under each rule, in `rules` order.
+        selectable:
+          type: boolean
+          description: 'May be selected for a start (`POST runs/` with `contact_ids`):
+            not blocked, excluded or invalid, and no call open right now.'
         attempts_today:
           type: integer
         attempts_total:
@@ -7647,6 +7653,7 @@ components:
       - number
       - reason
       - reason_label
+      - selectable
       - stage
       - vars
     CampaignAudienceDecision:
@@ -7800,7 +7807,9 @@ components:
           format: date-time
           nullable: true
         stats:
-          $ref: '#/components/schemas/CampaignAudienceRuleStats'
+          allOf:
+          - $ref: '#/components/schemas/CampaignAudienceRuleStats'
+          nullable: true
       required:
       - fires_today
       - name
@@ -8994,16 +9003,30 @@ components:
           type: array
           items:
             type: string
+          description: Record ids, looked up in the source by `lookup_key_field`.
+            Send this or `contact_ids`.
           maxItems: 200
+        contact_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: People selected on the list screen (`/audience` → `contacts[].contact_id`,
+            `selectable` ones). The source is synced first. Send this or `lookup_keys`.
         confirm_count:
           type: integer
         channel_id:
           type: string
           format: uuid
           nullable: true
+        eligibility_workflow_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The eligibility rule the list was shown under (one of `/audience`
+            → `rules`); kept on the run.
       required:
       - confirm_count
-      - lookup_keys
     OutreachStartedCall:
       type: object
       properties:
