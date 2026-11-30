@@ -597,9 +597,10 @@ paths:
           type: string
         description: 'One search box: matches the contact''s name (case-insensitive
           substring) OR either phone number OR external_ref (İşlem ID, case-insensitive
-          substring). For the number match the input is reduced to digits and a leading
-          0 / 00 is dropped, so ''0532 123'' finds +90532123…. Combined with every
-          other filter by AND.'
+          substring) OR any variable value sent on the call, whatever its key (case-insensitive
+          substring; results are not searched). For the number match the input is
+          reduced to digits and a leading 0 / 00 is dropped, so ''0532 123'' finds
+          +90532123…. Combined with every other filter by AND.'
       - in: query
         name: results__{key}
         schema:
@@ -927,9 +928,10 @@ paths:
           type: string
         description: 'One search box: matches the contact''s name (case-insensitive
           substring) OR either phone number OR external_ref (İşlem ID, case-insensitive
-          substring). For the number match the input is reduced to digits and a leading
-          0 / 00 is dropped, so ''0532 123'' finds +90532123…. Combined with every
-          other filter by AND.'
+          substring) OR any variable value sent on the call, whatever its key (case-insensitive
+          substring; results are not searched). For the number match the input is
+          reduced to digits and a leading 0 / 00 is dropped, so ''0532 123'' finds
+          +90532123…. Combined with every other filter by AND.'
       - in: query
         name: results__{key}
         schema:
@@ -1043,9 +1045,10 @@ paths:
           type: string
         description: 'One search box: matches the contact''s name (case-insensitive
           substring) OR either phone number OR external_ref (İşlem ID, case-insensitive
-          substring). For the number match the input is reduced to digits and a leading
-          0 / 00 is dropped, so ''0532 123'' finds +90532123…. Combined with every
-          other filter by AND.'
+          substring) OR any variable value sent on the call, whatever its key (case-insensitive
+          substring; results are not searched). For the number match the input is
+          reduced to digits and a leading 0 / 00 is dropped, so ''0532 123'' finds
+          +90532123…. Combined with every other filter by AND.'
       - in: query
         name: results__{key}
         schema:
@@ -3224,9 +3227,10 @@ paths:
           type: string
         description: 'One search box: matches the contact''s name (case-insensitive
           substring) OR either phone number OR external_ref (İşlem ID, case-insensitive
-          substring). For the number match the input is reduced to digits and a leading
-          0 / 00 is dropped, so ''0532 123'' finds +90532123…. Combined with every
-          other filter by AND.'
+          substring) OR any variable value sent on the call, whatever its key (case-insensitive
+          substring; results are not searched). For the number match the input is
+          reduced to digits and a leading 0 / 00 is dropped, so ''0532 123'' finds
+          +90532123…. Combined with every other filter by AND.'
       - in: query
         name: results__{key}
         schema:
@@ -3515,9 +3519,10 @@ paths:
           type: string
         description: 'One search box: matches the contact''s name (case-insensitive
           substring) OR either phone number OR external_ref (İşlem ID, case-insensitive
-          substring). For the number match the input is reduced to digits and a leading
-          0 / 00 is dropped, so ''0532 123'' finds +90532123…. Combined with every
-          other filter by AND.'
+          substring) OR any variable value sent on the call, whatever its key (case-insensitive
+          substring; results are not searched). For the number match the input is
+          reduced to digits and a leading 0 / 00 is dropped, so ''0532 123'' finds
+          +90532123…. Combined with every other filter by AND.'
       - in: query
         name: results__{key}
         schema:
@@ -3730,9 +3735,10 @@ paths:
           type: string
         description: 'One search box: matches the contact''s name (case-insensitive
           substring) OR either phone number OR external_ref (İşlem ID, case-insensitive
-          substring). For the number match the input is reduced to digits and a leading
-          0 / 00 is dropped, so ''0532 123'' finds +90532123…. Combined with every
-          other filter by AND.'
+          substring) OR any variable value sent on the call, whatever its key (case-insensitive
+          substring; results are not searched). For the number match the input is
+          reduced to digits and a leading 0 / 00 is dropped, so ''0532 123'' finds
+          +90532123…. Combined with every other filter by AND.'
       - in: query
         name: results__{key}
         schema:
@@ -3846,9 +3852,10 @@ paths:
           type: string
         description: 'One search box: matches the contact''s name (case-insensitive
           substring) OR either phone number OR external_ref (İşlem ID, case-insensitive
-          substring). For the number match the input is reduced to digits and a leading
-          0 / 00 is dropped, so ''0532 123'' finds +90532123…. Combined with every
-          other filter by AND.'
+          substring) OR any variable value sent on the call, whatever its key (case-insensitive
+          substring; results are not searched). For the number match the input is
+          reduced to digits and a leading 0 / 00 is dropped, so ''0532 123'' finds
+          +90532123…. Combined with every other filter by AND.'
       - in: query
         name: results__{key}
         schema:
