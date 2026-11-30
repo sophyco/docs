@@ -27,7 +27,7 @@ Inbound and outbound calls live in one list. Rows are intentionally lightweight:
 - `number` (string): Substring match against **either** number — the one dialed or the one calling
 - `date_from` / `date_to` (datetime, ISO 8601): Inclusive bounds on `created_at` — when the call was recorded. Not `started_at`: a call that never connected has none and would drop out of the range
 - `has_recording` (boolean): `true` returns only calls with a recording
-- `q` (string): One search box — matches the contact's name (case-insensitive substring) **or** either phone number **or** `external_ref` (İşlem ID, case-insensitive substring). Input that looks like a number is reduced to digits with a leading `0`/`00` dropped, so `0532 123` finds `+90532123…`; a short all-digit input such as `533457` returns both record-id and number matches. Combined with every other filter by AND
+- `q` (string): One search box — matches the contact's name (case-insensitive substring) **or** either phone number **or** `external_ref` (İşlem ID, case-insensitive substring) **or** any variable value sent on the call, whatever its key (e.g. a name under `customer_name` or `musteri_adi`; results are not searched). At most 100 characters are used. Input that looks like a number is reduced to digits with a leading `0`/`00` dropped, so `0532 123` finds `+90532123…`; a short all-digit input such as `533457` returns both record-id and number matches. Combined with every other filter by AND
 - `outcome__in` (string): Comma-separated outcomes, e.g. `no_answer,busy`
 - `duration_sec__gte` / `duration_sec__lte` (number): Talk time bounds in seconds — e.g. `outcome=answered&duration_sec__lte=10` finds calls marked answered that lasted only a few seconds
 - `results__<key>[__<lookup>]` (string): Filter on the call's results — see [Filtering by results](#filtering-by-results)
@@ -165,7 +165,7 @@ curl -X GET "https://platform-api.sophy.co/api/v1/calls/?results__odeme_sozu=tru
   -H "Authorization: Bearer suk_..." \
   -H "Sophy-Project: {project_id}"
 
-# One search box: a name, a number fragment or an İşlem ID
+# One search box: a name, a number fragment, an İşlem ID or any variable value
 curl -X GET "https://platform-api.sophy.co/api/v1/calls/?q=533457" \
   -H "Authorization: Bearer suk_..." \
   -H "Sophy-Project: {project_id}"
