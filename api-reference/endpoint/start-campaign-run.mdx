@@ -3,4 +3,9 @@ title: 'Start Campaign Run'
 openapi: 'POST /api/v1/campaigns/{campaign_id}/runs/'
 ---
 
-Start a confirmed batch of record ids as one manual run. The ids are looked up again and only callable ones are dialed; `confirm_count` must equal that number, otherwise the fresh results come back with `409 count_changed` for review. Supports `Idempotency-Key`. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.
+Start a confirmed batch as one manual run, in one of two ways:
+
+- **By record id** (`lookup_keys`, at most 200): the ids are looked up again in the contact source by the campaign's `lookup_key_field`. If the count no longer matches, the fresh results come back with `409 count_changed` for review.
+- **From the list** (`contact_ids`): people picked on the list, i.e. [Get Campaign Audience](/api-reference/endpoint/get-campaign-audience) contacts with `selectable: true`. The source is synced first, and selected people who can no longer be called (blocked, excluded, invalid, already on a call, or gone from the source) are dropped. If the count changed, `409 count_changed` returns the fresh count.
+
+Either way, `confirm_count` must equal the number of people who will be called, and nothing starts otherwise. `eligibility_workflow_id` (optional) is the rule the list was shown under, and it is kept on the run. `channel_id` (optional) picks the line. Supports `Idempotency-Key`. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.
