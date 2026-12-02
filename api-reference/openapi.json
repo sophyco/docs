@@ -3566,6 +3566,72 @@ paths:
               schema:
                 $ref: '#/components/schemas/CallExportTooLarge'
           description: ''
+  /api/v1/calls/exports/:
+    post:
+      operationId: call_exports_create
+      description: |-
+        Queue an export with recordings for the calls matching the filters.
+
+        Only recordings kept in Sophy's own storage are exported; ones in the
+        customer's own storage are listed in the Excel as "Harici depoda".
+        Refused when more than ``CALL_EXPORT_MAX_CALLS`` (5,000) calls match
+        (``too_many_rows``), when none of the matching calls has a recording in
+        Sophy's storage (``no_sophy_recordings``), or while another one of the
+        project is still being built (``export_in_progress``). Follow it at
+        ``/api/v1/exports/<id>/``.
+      parameters:
+      - in: header
+        name: Sophy-Project
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Project the request acts on. API keys bound to a project may
+          omit it; when sent, it must match the key's project.
+      - in: query
+        name: filters
+        schema:
+          type: object
+          additionalProperties: {}
+        description: The call list filters, exactly as GET /api/v1/calls/export/ takes
+          them (direction, agent_id, date_from, date_to, outcome__in, q, results__<key>…).
+        explode: true
+        style: form
+      - in: query
+        name: tz
+        schema:
+          type: string
+        description: IANA time zone for dates and file names (default Europe/Istanbul).
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Export'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallExportRefused'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallExportRefused'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallExportRefused'
+          description: ''
   /api/v1/calls/numbers/{number}/:
     get:
       operationId: calls_number_history_2
@@ -4720,6 +4786,70 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GooglePickerToken'
+          description: ''
+  /api/v1/exports/:
+    get:
+      operationId: exports_list
+      description: The project's exports the caller may see, newest first (last 50).
+      parameters:
+      - in: header
+        name: Sophy-Project
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Project the request acts on. API keys bound to a project may
+          omit it; when sent, it must match the key's project.
+      - in: query
+        name: kind
+        schema:
+          type: string
+        description: Only this kind, e.g. call_recordings.
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Export'
+          description: ''
+  /api/v1/exports/{export_id}/:
+    get:
+      operationId: exports_retrieve
+      description: 'One export: its state, stats and (while valid) download link.'
+      parameters:
+      - in: header
+        name: Sophy-Project
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Project the request acts on. API keys bound to a project may
+          omit it; when sent, it must match the key's project.
+      - in: path
+        name: export_id
+        schema:
+          type: string
+          format: uuid
+        description: Export id
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Export'
           description: ''
   /api/v1/organizations/:
     get:
@@ -7353,6 +7483,26 @@ components:
       - updated_at
       - vars
       - vars_snapshot
+    CallExportRefused:
+      type: object
+      properties:
+        code:
+          type: string
+          description: too_many_rows | no_calls | no_sophy_recordings | export_in_progress
+            | not_configured
+        detail:
+          type: string
+        count:
+          type: integer
+        max:
+          type: integer
+        external_count:
+          type: integer
+        missing_count:
+          type: integer
+      required:
+      - code
+      - detail
     CallExportTooLarge:
       type: object
       properties:
@@ -8615,6 +8765,83 @@ components:
             are skipped unless enabled.
       required:
       - cutoff_at
+    Export:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          readOnly: true
+          description: What is exported (a key of exports.kinds.KINDS).
+        kind_label:
+          type: string
+          readOnly: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/ExportStateEnum'
+          readOnly: true
+        params:
+          readOnly: true
+          description: What the export was asked for (filters…).
+        stats:
+          readOnly: true
+          description: What the export found; keys depend on the kind.
+        size_bytes:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        finished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        is_expired:
+          type: boolean
+          readOnly: true
+        download_url:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+          description: The download link while the export is ready and not expired;
+            else null.
+      required:
+      - created_at
+      - download_url
+      - expires_at
+      - finished_at
+      - id
+      - is_expired
+      - kind
+      - kind_label
+      - params
+      - size_bytes
+      - state
+      - stats
+    ExportStateEnum:
+      enum:
+      - queued
+      - running
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `queued` - Queued
+        * `running` - Running
+        * `ready` - Ready
+        * `failed` - Failed
     GoogleConnect:
       type: object
       properties:
@@ -10088,6 +10315,8 @@ components:
       - actions:write
       - analytics:read
       - billing:manage
+      - calls:export
+      - calls:export_recordings
       - calls:read
       - calls:write
       - campaigns:read
@@ -10112,6 +10341,8 @@ components:
         * `actions:write` - actions:write
         * `analytics:read` - analytics:read
         * `billing:manage` - billing:manage
+        * `calls:export` - calls:export
+        * `calls:export_recordings` - calls:export_recordings
         * `calls:read` - calls:read
         * `calls:write` - calls:write
         * `campaigns:read` - campaigns:read

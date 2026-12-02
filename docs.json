@@ -164,8 +164,16 @@
               "api-reference/endpoint/get-call-summary",
               "api-reference/endpoint/get-call-result-facets",
               "api-reference/endpoint/export-calls",
+              "api-reference/endpoint/create-call-recordings-export",
               "api-reference/endpoint/get-number-history",
               "api-reference/endpoint/replay-call-report"
+            ]
+          },
+          {
+            "group": "Exports",
+            "pages": [
+              "api-reference/endpoint/list-exports",
+              "api-reference/endpoint/get-export"
             ]
           },
           {

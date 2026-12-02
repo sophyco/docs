@@ -1,0 +1,27 @@
+---
+title: 'Create Call Export with Recordings'
+openapi: 'POST /api/v1/calls/exports/'
+---
+
+Queues a background export of the calls matching the [List Calls](/api-reference/endpoint/list-calls) filters: the same Excel file as [Export Calls](/api-reference/endpoint/export-calls), plus the call recordings, in one ZIP. Send the filters as query parameters, exactly as `GET /api/v1/calls/export/` takes them.
+
+Only recordings kept in Sophy's own storage are exported. Recordings your agents store in your own storage (your S3 bucket or Drive folder) are already yours: the Excel marks them `Harici depoda` and keeps their link. Calls without a stored recording are marked `Kayıt yok`.
+
+Inside the ZIP:
+
+```
+aramalar.xlsx                          the call list, with a "Kayıt dosyası" column
+<Agent name>/2026-11-28_1432_<call id>.wav
+```
+
+When the file is ready, the person who started the export gets an email with the download link, and the organization's owners and admins are copied. The link works for 48 hours (`expires_at`); after that it returns `410`.
+
+Returns `202` with the export; follow it with [Get Export](/api-reference/endpoint/get-export). Refusals: more than 5,000 matching calls (`400 too_many_rows`, narrow the filters), no matching call has a recording in Sophy's storage (`400 no_sophy_recordings`, with `external_count` and `missing_count`), or another export of the project is still being prepared (`409 export_in_progress`).
+
+Needs the `calls:export_recordings` permission (project admins and editors). The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.
+
+```bash
+curl -X POST "https://platform-api.sophy.co/api/v1/calls/exports/?agent_id=12&date_from=2026-11-01T00:00:00Z" \
+  -H "Authorization: Bearer {api_key}" \
+  -H "Sophy-Project: {project_id}"
+```
