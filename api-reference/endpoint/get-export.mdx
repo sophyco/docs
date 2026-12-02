@@ -1,0 +1,6 @@
+---
+title: 'Get Export'
+openapi: 'GET /api/v1/exports/{export_id}/'
+---
+
+One background export: its `state`, `stats` (for `call_recordings`: `call_count`, `recording_count`, `external_count` — recordings in your own storage, `missing_count`, `failed_count`), `expires_at` and `download_url` (null once expired). Poll it after starting an export, or wait for the email. Returns 404 for kinds you have no permission for.

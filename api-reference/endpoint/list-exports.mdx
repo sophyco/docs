@@ -1,0 +1,8 @@
+---
+title: 'List Exports'
+openapi: 'GET /api/v1/exports/'
+---
+
+The project's background exports you may see, newest first (last 50). Each export has a `kind` (today `call_recordings`, started with [Create Call Export with Recordings](/api-reference/endpoint/create-call-recordings-export)); you only see the kinds you have the permission for (`calls:export_recordings` for `call_recordings`). Filter with `?kind=`.
+
+Each item carries its `state` (`queued`, `running`, `ready`, `failed`), the kind's counts in `stats`, and `download_url` while the export is ready and its link has not expired (48 hours after it is ready).
