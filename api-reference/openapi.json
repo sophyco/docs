@@ -4091,6 +4091,16 @@ paths:
         description: Campaign UUID
         required: true
       - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - tr
+        description: 'Language of the file''s headers and values (and of the email).
+          Default: the language the user picked in Studio, else tr. Variable and result
+          columns keep the agent''s own labels.'
+      - in: query
         name: tz
         schema:
           type: string
