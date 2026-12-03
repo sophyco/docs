@@ -8817,8 +8817,15 @@ components:
           readOnly: true
           description: The download link while the export is ready and not expired;
             else null.
+        created_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'Who started it: their name, "Sophy" for Sophy staff, null
+            when started with an API key.'
       required:
       - created_at
+      - created_by_name
       - download_url
       - expires_at
       - finished_at
