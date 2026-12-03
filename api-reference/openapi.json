@@ -3489,6 +3489,16 @@ paths:
           type: integer
         description: User who confirmed and started the call in Studio.
       - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - tr
+        description: 'Language of the file''s headers and values (and of the email).
+          Default: the language the user picked in Studio, else tr. Variable and result
+          columns keep the agent''s own labels.'
+      - in: query
         name: number
         schema:
           type: string
@@ -3573,7 +3583,9 @@ paths:
         Queue an export with recordings for the calls matching the filters.
 
         Only recordings kept in Sophy's own storage are exported; ones in the
-        customer's own storage are listed in the Excel as "Harici depoda".
+        customer's own storage are listed in the Excel as in external storage.
+        The file, the email and these refusals are in ``language`` (default: the
+        user's Studio language).
         Refused when more than ``CALL_EXPORT_MAX_CALLS`` (5,000) calls match
         (``too_many_rows``), when none of the matching calls has a recording in
         Sophy's storage (``no_sophy_recordings``), or while another one of the
@@ -3597,6 +3609,16 @@ paths:
           them (direction, agent_id, date_from, date_to, outcome__in, q, results__<key>…).
         explode: true
         style: form
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - tr
+        description: 'Language of the file''s headers and values (and of the email).
+          Default: the language the user picked in Studio, else tr. Variable and result
+          columns keep the agent''s own labels.'
       - in: query
         name: tz
         schema:
@@ -7489,7 +7511,7 @@ components:
         code:
           type: string
           description: too_many_rows | no_calls | no_sophy_recordings | export_in_progress
-            | not_configured
+            | not_configured | bad_language
         detail:
           type: string
         count:
@@ -7508,6 +7530,7 @@ components:
       properties:
         code:
           type: string
+          description: too_many_rows | bad_language
         detail:
           type: string
         count:
@@ -7516,9 +7539,7 @@ components:
           type: integer
       required:
       - code
-      - count
       - detail
-      - max
     CallList:
       type: object
       description: One row in the studio call list. No large fields, no per-row Mongo
@@ -8783,6 +8804,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/ExportStateEnum'
           readOnly: true
+        language:
+          type: string
+          readOnly: true
+          description: Language of the file and the email (exports.i18n).
         params:
           readOnly: true
           description: What the export was asked for (filters…).
@@ -8833,6 +8858,7 @@ components:
       - is_expired
       - kind
       - kind_label
+      - language
       - params
       - size_bytes
       - state
