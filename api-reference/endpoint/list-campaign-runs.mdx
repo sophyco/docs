@@ -1,0 +1,6 @@
+---
+title: 'List Campaign Runs'
+openapi: 'GET /api/v1/campaigns/{campaign_id}/runs/'
+---
+
+The campaign's runs, newest first — manual (Studio) and scheduled alike. Filter by `state` (comma-separated, e.g. `dialing,paused` for the runs still open), `trigger` or `date` (a day in the campaign's timezone); page with `offset`/`limit`. Each row carries `progress` (total / done / queued) and `can_pause` / `can_resume` / `can_cancel`, so the screen shows only the controls that apply. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.

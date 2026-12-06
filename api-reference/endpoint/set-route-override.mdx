@@ -1,0 +1,24 @@
+---
+title: 'Set Route Override'
+openapi: 'POST /api/v1/routes/{route_id}/availability/override/'
+---
+
+Force the agent on (`state: "on"`) or off (`state: "off"`) on this route regardless of its working hours. With `expires_at` the route returns to its hours by itself at that time; without it the override stays until removed. Requires the `routes:write` permission.
+
+The override cannot turn on an agent whose `is_active` is `false`.
+
+Use `effective.next_change_at` from [Get Route Availability](/api-reference/endpoint/get-route-availability) as the default for "until the current period ends".
+
+## Path Parameters
+
+- `route_id` (uuid, required): Route id
+
+## Example
+
+```bash
+curl -X POST https://platform-api.sophy.co/api/v1/routes/{route_id}/availability/override/ \
+  -H "Authorization: Bearer suk_..." \
+  -H "Sophy-Project: {project_id}" \
+  -H "Content-Type: application/json" \
+  -d '{"state": "on", "expires_at": "2026-10-31T06:00:00Z"}'
+```

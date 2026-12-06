@@ -122,6 +122,18 @@
             ]
           },
           {
+            "group": "Credentials",
+            "pages": [
+              "api-reference/endpoint/list-credentials",
+              "api-reference/endpoint/create-credential",
+              "api-reference/endpoint/get-credential",
+              "api-reference/endpoint/update-credential",
+              "api-reference/endpoint/delete-credential",
+              "api-reference/endpoint/connect-google-credential",
+              "api-reference/endpoint/get-google-picker-token"
+            ]
+          },
+          {
             "group": "Platform Users",
             "pages": [
               "api-reference/endpoint/list-users",
@@ -150,17 +162,48 @@
               "api-reference/endpoint/get-call",
               "api-reference/endpoint/get-call-messages",
               "api-reference/endpoint/get-call-summary",
+              "api-reference/endpoint/get-call-result-facets",
+              "api-reference/endpoint/export-calls",
+              "api-reference/endpoint/create-call-recordings-export",
               "api-reference/endpoint/get-number-history",
               "api-reference/endpoint/replay-call-report"
+            ]
+          },
+          {
+            "group": "Exports",
+            "pages": [
+              "api-reference/endpoint/list-exports",
+              "api-reference/endpoint/get-export"
+            ]
+          },
+          {
+            "group": "Agents",
+            "pages": [
+              "api-reference/endpoint/get-agent-recording",
+              "api-reference/endpoint/update-agent-recording"
             ]
           },
           {
             "group": "Agent Actions",
             "pages": [
               "api-reference/endpoint/list-agent-actions",
+              "api-reference/endpoint/get-agent-actions-summary",
               "api-reference/endpoint/get-agent-action",
               "api-reference/endpoint/set-agent-action-status",
+              "api-reference/endpoint/assign-agent-action",
+              "api-reference/endpoint/mark-agent-action-read",
+              "api-reference/endpoint/toggle-agent-action-star",
               "api-reference/endpoint/retry-agent-action"
+            ]
+          },
+          {
+            "group": "Routes",
+            "pages": [
+              "api-reference/endpoint/list-routes",
+              "api-reference/endpoint/get-route-availability",
+              "api-reference/endpoint/update-route-availability",
+              "api-reference/endpoint/set-route-override",
+              "api-reference/endpoint/clear-route-override"
             ]
           },
           {
@@ -172,9 +215,18 @@
               "api-reference/endpoint/lookup-campaign-records",
               "api-reference/endpoint/start-campaign-call",
               "api-reference/endpoint/start-campaign-run",
+              "api-reference/endpoint/list-campaign-runs",
               "api-reference/endpoint/get-campaign-run",
+              "api-reference/endpoint/cancel-campaign-call",
+              "api-reference/endpoint/pause-campaign-run",
+              "api-reference/endpoint/resume-campaign-run",
+              "api-reference/endpoint/cancel-campaign-run",
+              "api-reference/endpoint/pause-campaign",
+              "api-reference/endpoint/resume-campaign",
               "api-reference/endpoint/sync-campaign",
-              "api-reference/endpoint/preview-campaign"
+              "api-reference/endpoint/preview-campaign",
+              "api-reference/endpoint/get-campaign-audience",
+              "api-reference/endpoint/export-campaign-audience"
             ]
           },
           {

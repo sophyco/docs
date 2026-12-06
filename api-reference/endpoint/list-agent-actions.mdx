@@ -10,12 +10,22 @@ An action has two independent states:
 - `status` is the business lifecycle, advanced by your team: `new` → `in_progress` → `done` | `cancelled`
 - `steps` are the integrations that ran for it (e.g. the notification email), each `ok`, `skipped` or `error`. `needs_retry` is `true` when a step failed
 
+Two more things help your team keep track:
+
+- `assigned_to_id` / `assigned_to_name` is the teammate handling the action, visible to everyone. Moving an unassigned action to `in_progress` assigns it to whoever moved it; see also [Assign Agent Action](/api-reference/endpoint/assign-agent-action)
+- `unread` and `starred` are the caller's own marks, as on transcripts — your teammates see their own. For API keys they are always `false`
+
 ## Query Parameters
 
-- `type` (string): Action type, e.g. `contact_request`
-- `status` (string): `new`, `in_progress`, `done` or `cancelled`
+- `q` (string): Search the customer's name, phone or email, or an action id. A phone is matched without its leading `0`, so `0532 123` finds `+90532123...`
+- `type` (string): Action type(s), comma-separated, e.g. `contact_request,order`
+- `status` (string): Status(es), comma-separated: `new`, `in_progress`, `done`, `cancelled`
 - `needs_retry` (boolean): Only actions with a failed step
 - `agent_id` (string): Only actions of this agent
+- `call_id` (uuid): Only the actions taken during this call
+- `assigned_to` (string): A user id, `me`, or `none` for unassigned actions
+- `unread` (boolean): Unread (`true`) or read (`false`) by the caller
+- `starred` (boolean): Starred (`true`) or not (`false`) by the caller
 - `date_from`, `date_to` (datetime): Creation time range (ISO 8601)
 - `offset` (integer): Number of items to skip (default 0)
 - `limit` (integer): Max results to return (default 100, max 1000)
@@ -46,6 +56,10 @@ An action has two independent states:
         { "at": "2026-10-27T11:03:23Z", "by": "", "event": "step:email:ok", "note": "" }
       ],
       "needs_retry": false,
+      "assigned_to_id": "12",
+      "assigned_to_name": "Ayşe Yılmaz",
+      "unread": false,
+      "starred": true,
       "created_at": "2026-10-27T11:03:23Z",
       "updated_at": "2026-10-27T11:03:23Z"
     }
@@ -58,7 +72,7 @@ The `id` is the request number shown in notification emails.
 ## Example
 
 ```bash
-curl -X GET "https://platform-api.sophy.co/api/v1/actions/?type=contact_request&needs_retry=true" \
+curl -X GET "https://platform-api.sophy.co/api/v1/actions/?status=new,in_progress&assigned_to=me&q=0532" \
   -H "Authorization: Bearer suk_..." \
   -H "Sophy-Project: {project_id}"
 ```

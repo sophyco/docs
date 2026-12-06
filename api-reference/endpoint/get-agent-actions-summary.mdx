@@ -1,0 +1,36 @@
+---
+title: 'Get Agent Actions Summary'
+openapi: 'GET /api/v1/actions/summary/'
+---
+
+Counts for an actions inbox — tab counts and badges — under the same query parameters as [List Agent Actions](/api-reference/endpoint/list-agent-actions). Requires the `actions:read` permission.
+
+`by_status` ignores the `status` parameter, so every status tab gets its count; all the other counts honour it.
+
+## Response
+
+```json
+{
+  "total": 14,
+  "by_status": { "new": 9, "in_progress": 5, "done": 120, "cancelled": 3 },
+  "needs_retry": 1,
+  "unread": 4,
+  "assigned_to_me": 3,
+  "unassigned": 8
+}
+```
+
+- `total`: Actions matching the filters
+- `by_status`: Count per status; every status is present
+- `needs_retry`: Actions with a failed step
+- `unread`: Unread by the caller (`0` for API keys)
+- `assigned_to_me`: Assigned to the caller (`0` for API keys)
+- `unassigned`: Assigned to nobody
+
+## Example
+
+```bash
+curl -X GET "https://platform-api.sophy.co/api/v1/actions/summary/?status=new,in_progress" \
+  -H "Authorization: Bearer suk_..." \
+  -H "Sophy-Project: {project_id}"
+```

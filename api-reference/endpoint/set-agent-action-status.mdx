@@ -3,7 +3,7 @@ title: 'Set Agent Action Status'
 openapi: 'POST /api/v1/actions/{action_id}/status/'
 ---
 
-Advance the action's business status, e.g. when your team has called the customer back. The change and its note are appended to the action's `history`. Requires the `actions:write` permission.
+Advance the action's business status, e.g. when your team has called the customer back. The change and its note are appended to the action's `history`. When a person moves an unassigned action to `in_progress`, it is also assigned to them (a second `assigned:<user_id>` history entry). Requires the `actions:write` permission.
 
 ## Path Parameters
 

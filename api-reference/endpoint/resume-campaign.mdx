@@ -1,0 +1,6 @@
+---
+title: 'Resume Campaign'
+openapi: 'POST /api/v1/campaigns/{campaign_id}/resume/'
+---
+
+Resume a paused campaign (`paused → active`): schedules fire again and Studio can start calls. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.

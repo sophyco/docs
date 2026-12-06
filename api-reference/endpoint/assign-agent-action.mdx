@@ -1,0 +1,29 @@
+---
+title: 'Assign Agent Action'
+openapi: 'POST /api/v1/actions/{action_id}/assign/'
+---
+
+Hand the action to a teammate, or unassign it. The assignee must be a member who can see the project's actions (`actions:read`); list them with the project members endpoint. The change and its note are appended to the action's `history` (`assigned:<user_id>` or `unassigned`). Requires the `actions:write` permission.
+
+## Path Parameters
+
+- `action_id` (string, required): Agent action id
+
+## Body
+
+- `user_id` (string, required): User to hand the action to; `null` or `""` unassigns
+- `note` (string): Free text kept in the history entry
+
+## Response
+
+The updated action, as in [Get Agent Action](/api-reference/endpoint/get-agent-action). A `400` means the user cannot be assigned.
+
+## Example
+
+```bash
+curl -X POST https://platform-api.sophy.co/api/v1/actions/{action_id}/assign/ \
+  -H "Authorization: Bearer suk_..." \
+  -H "Sophy-Project: {project_id}" \
+  -H "Content-Type: application/json" \
+  -d '{"user_id": "12", "note": "Can you call her back?"}'
+```

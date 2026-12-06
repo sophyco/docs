@@ -1,0 +1,6 @@
+---
+title: 'Cancel Campaign Run'
+openapi: 'POST /api/v1/campaigns/{campaign_id}/runs/{run_id}/cancel/'
+---
+
+End a dialing, paused or built run. Every queued call is cancelled and listed in `cancelled_calls`; calls already on the line finish normally. `stats` reflects the run at cancel time. The project comes from the `Sophy-Project` header, or from the API key when the key is bound to a project.

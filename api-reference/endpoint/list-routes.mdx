@@ -1,0 +1,18 @@
+---
+title: 'List Routes'
+openapi: 'GET /api/v1/routes/'
+---
+
+List the project's routes (channel → AI agent) with the agent's master switch and the route's availability. Studio's on/off screen. Requires the `routes:read` permission.
+
+- `ai_agent.is_active` is the agent's master switch (read-only here). When it is `false` the agent answers on none of its routes, whatever the availability says.
+- `availability_supported` is `false` for routes where working hours do not apply yet (voice, webchat). They are listed with `availability: null`, and the availability endpoints answer `400` for them.
+- `availability.effective` is what the working hours and override mean right now: `is_active`, `reason` (`no_schedule` · `schedule` · `override_on` · `override_off`) and `next_change_at`.
+
+## Example
+
+```bash
+curl -X GET https://platform-api.sophy.co/api/v1/routes/ \
+  -H "Authorization: Bearer suk_..." \
+  -H "Sophy-Project: {project_id}"
+```
